@@ -34,7 +34,7 @@ export function MainScreen({ walletAddress }: MainScreenProps) {
         <div className="mb-4 flex h-12 w-full items-center justify-between px-1">
           <div className="flex items-center gap-3">
             <Image
-              src="/logo.png"
+              src="/brand-mark.png"
               className="h-fit w-12"
               alt="Logo"
               width={48}

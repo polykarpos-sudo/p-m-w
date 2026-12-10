@@ -69,7 +69,7 @@ export function NewProducts({ onEarnYieldClick, onCardClick, hasCard }: NewProdu
       description: hasCard
         ? "View, fund and manage your Rain card"
         : "Set up a card to start using your funds",
-      image: "/credit-card.png",
+      image: "/visa-mark.png",
       onClick: onCardClick,
       isActive: CARDS_ENABLED,
     },
@@ -77,7 +77,7 @@ export function NewProducts({ onEarnYieldClick, onCardClick, hasCard }: NewProdu
       id: "earn-yield",
       title: "Earn yield",
       description: `Get up to ${formatApy(bestApy || 0.042)} APY on your USDC`,
-      image: "/earn-yield.png",
+      image: "/yield-mark.png",
       onClick: onEarnYieldClick,
       isActive: true,
     },
