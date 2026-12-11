@@ -15,8 +15,8 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Fintech Starter App",
-  description: "Create your own Fintech app in minutes using Crossmint",
+  title: "Wallet Dashboard",
+  description: "Manage your USDC wallet on Base Sepolia.",
 };
 
 export default function RootLayout({
@@ -25,9 +25,9 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" suppressHydrationWarning>
+    <html lang="en" className="bg-background" suppressHydrationWarning>
       <body
-        className={`${geistSans.variable} ${geistMono.variable} bg-muted box-content antialiased`}
+        className={`${geistSans.variable} ${geistMono.variable} bg-background font-sans antialiased`}
       >
         <Providers>{children}</Providers>
         {process.env.NEXT_PUBLIC_HUBSPOT_PORTAL_ID && (

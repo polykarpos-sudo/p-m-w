@@ -1,169 +1,105 @@
-import { useState } from "react";
-import Image from "next/image";
-import {
-  ArrowUpRight,
-  ArrowRightLeft,
-  Wallet,
-  MoreVertical,
-  ChevronDown,
-  UserPlus,
-} from "lucide-react";
-import { WalletBalance } from "./WalletBallance";
-import { DepositButton } from "../common/DepositButton";
-import { Container } from "../common/Container";
-import { Dialog, DialogContent, DialogTitle } from "../common/Dialog";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuLabel,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from "../common/DropdownMenu";
-import { type Contact, formatRecipient } from "../quick-send/AddContactModal";
-import { WalletDetails } from "./WalletDetails";
-import { useWallet, useCrossmintAuth } from "@crossmint/client-sdk-react-ui";
+import { ArrowDownLeft, ArrowUpRight, Plus, RefreshCw } from "lucide-react";
+import { useBalance } from "@/hooks/useBalance";
 
 interface DashboardSummaryProps {
   onDepositClick: () => void;
   onSendClick: () => void;
-  contacts: Contact[];
-  onSelectContact: (contact: Contact) => void;
-  onAddContact: () => void;
+  onReceiveClick: () => void;
+  actionsEnabled: boolean;
+  topUpAvailable: boolean;
 }
 
 export function DashboardSummary({
   onDepositClick,
   onSendClick,
-  contacts,
-  onSelectContact,
-  onAddContact,
+  onReceiveClick,
+  actionsEnabled,
+  topUpAvailable,
 }: DashboardSummaryProps) {
-  const [showWalletDetails, setShowWalletDetails] = useState(false);
-  const { wallet } = useWallet();
-  const { user } = useCrossmintAuth();
-  const [openWarningModal, setOpenWarningModal] = useState(false);
-
-  const handleWithdraw = () => {
-    if (process.env.NEXT_PUBLIC_CROSSMINT_CLIENT_API_KEY?.includes("staging")) {
-      setOpenWarningModal(true);
-    } else {
-      window.location.href = `https://pay.coinbase.com/v3/sell/input?${new URLSearchParams({
-        appId: process.env.NEXT_PUBLIC_COINBASE_APP_ID!,
-        addresses: JSON.stringify({ [wallet?.address || ""]: [wallet?.chain || ""] }),
-        redirectUrl: window.location.origin,
-        partnerUserId: user?.id!,
-        assets: JSON.stringify(["USDC"]),
-      })}`;
-    }
-  };
-
+  const { balances, isLoading, error, refetch } = useBalance();
+  const amount = balances?.usdc?.amount;
+  const validAmount = amount !== undefined && amount !== null && Number.isFinite(Number(amount));
   return (
-    <>
-      <Container className="flex w-full max-w-5xl flex-col items-center justify-between md:flex-row md:items-center">
-        <WalletBalance />
-        <div className="flex w-full items-center gap-3 md:w-auto md:justify-end">
-          <div className="flex h-11 flex-grow overflow-hidden rounded-full border border-gray-200 bg-white text-sm font-medium text-gray-900 md:flex-grow-0">
-            <button
-              type="button"
-              className="flex flex-grow items-center justify-center gap-2 pl-5 pr-3 transition hover:bg-gray-50"
-              onClick={onSendClick}
-            >
-              <ArrowUpRight className="h-4 w-4" /> Send
-            </button>
-            <DropdownMenu>
-              <DropdownMenuTrigger asChild>
-                <button
-                  type="button"
-                  aria-label="Quick Send"
-                  className="flex items-center border-l border-gray-200 pl-2 pr-3 transition hover:bg-gray-50"
-                >
-                  <ChevronDown className="h-4 w-4 text-gray-500" />
-                </button>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent align="end" className="w-64 bg-white">
-                <DropdownMenuLabel className="text-xs text-gray-500">Quick Send</DropdownMenuLabel>
-                {contacts.map((contact) => (
-                  <DropdownMenuItem key={contact.id} onSelect={() => onSelectContact(contact)}>
-                    <div className="bg-primary/10 text-primary flex h-6 w-6 items-center justify-center rounded-full text-xs font-semibold">
-                      {contact.name.charAt(0).toUpperCase()}
-                    </div>
-                    <div className="flex min-w-0 flex-col">
-                      <span className="truncate text-sm text-gray-900">{contact.name}</span>
-                      <span className="truncate text-xs text-gray-500">
-                        {formatRecipient(contact.address)}
-                      </span>
-                    </div>
-                  </DropdownMenuItem>
-                ))}
-                {contacts.length > 0 && <DropdownMenuSeparator />}
-                <DropdownMenuItem onSelect={onAddContact}>
-                  <UserPlus className="h-4 w-4" /> Add contact
-                </DropdownMenuItem>
-              </DropdownMenuContent>
-            </DropdownMenu>
-          </div>
-          <DepositButton onClick={onDepositClick} />
-          <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-              <button className="rounded-full p-2 hover:bg-gray-100">
-                <MoreVertical className="text-muted-foreground h-6 w-6" />
-              </button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="end">
-              <DropdownMenuItem onSelect={handleWithdraw}>
-                <ArrowRightLeft className="h-4 w-4" />
-                Withdraw
-              </DropdownMenuItem>
-              <DropdownMenuItem onSelect={() => setShowWalletDetails(true)}>
-                <Wallet className="h-4 w-4" />
-                Wallet Details
-              </DropdownMenuItem>
-            </DropdownMenuContent>
-          </DropdownMenu>
-        </div>
-      </Container>
-
-      <WalletDetails onClose={() => setShowWalletDetails(false)} open={showWalletDetails} />
-
-      <Dialog open={openWarningModal} onOpenChange={setOpenWarningModal}>
-        <DialogContent className="flex h-[400px] max-h-[85vh] flex-col rounded-3xl bg-white sm:max-w-md">
-          <DialogTitle className="sr-only">Withdraw is not enabled</DialogTitle>
-          <div className="flex w-full flex-1 flex-col items-center justify-center px-4">
-            <div className="mb-6 flex items-center justify-center">
-              <Image
-                src="/dollar.png"
-                className="h-fit w-20"
-                alt="Dollar"
-                width={80}
-                height={80}
-                unoptimized
-              />
-            </div>
-            <h2 className="mb-4 text-center text-2xl font-bold text-gray-900">
-              Withdraw is not enabled
+    <section
+      aria-labelledby="balance-heading"
+      className="border-border bg-card overflow-hidden rounded-2xl border"
+    >
+      <div className="flex flex-col justify-between gap-8 p-6 md:flex-row md:p-8">
+        <div>
+          <div className="flex items-center gap-2">
+            <h2 id="balance-heading" className="text-muted-foreground text-sm font-medium">
+              Total wallet balance
             </h2>
-            <p className="text-center text-base text-gray-600">
-              Withdraw is a production-only feature. Read about how to move to production{" "}
-              <a
-                className="text-primary hover:underline"
-                href="https://github.com/Crossmint/fintech-starter-app?tab=readme-ov-file#enabling-withdrawals"
-                target="_blank"
-              >
-                here
-              </a>
-            </p>
-          </div>
-          <div className="mt-auto w-full pt-8">
             <button
-              onClick={() => setOpenWarningModal(false)}
-              className="w-full rounded-full border border-gray-200 bg-white px-6 py-3.5 text-base font-semibold text-gray-900 transition hover:bg-gray-50"
+              onClick={() => refetch()}
+              aria-label="Refresh balance"
+              className="text-muted-foreground hover:bg-muted rounded-full p-1"
             >
-              Close
+              <RefreshCw size={14} />
             </button>
           </div>
-        </DialogContent>
-      </Dialog>
-    </>
+          <div className="mt-3 flex items-baseline gap-2">
+            <span className="text-4xl font-semibold tracking-tight md:text-5xl">
+              {isLoading
+                ? "Loading…"
+                : error || !validAmount
+                  ? "Unavailable"
+                  : Number(amount).toLocaleString(undefined, { maximumFractionDigits: 6 })}
+            </span>
+            {!isLoading && !error && validAmount && (
+              <span className="text-muted-foreground text-lg font-medium">USDC</span>
+            )}
+          </div>
+          <p className="text-muted-foreground mt-3 text-sm">Available on Base Sepolia testnet</p>
+        </div>
+        <div className="flex flex-wrap items-end gap-2">
+          <button
+            disabled={!actionsEnabled}
+            onClick={onSendClick}
+            className="action-button bg-foreground text-background hover:opacity-85"
+          >
+            <ArrowUpRight size={17} /> Send
+          </button>
+          <button
+            disabled={!actionsEnabled}
+            onClick={onReceiveClick}
+            className="action-button border-border bg-card text-foreground hover:bg-muted border"
+          >
+            <ArrowDownLeft size={17} /> Receive
+          </button>
+          <button
+            disabled={!actionsEnabled || !topUpAvailable}
+            title={
+              !topUpAvailable
+                ? "Top up requires the existing Crossmint server-side integration"
+                : undefined
+            }
+            onClick={onDepositClick}
+            className="action-button border-border bg-card text-foreground hover:bg-muted border"
+          >
+            <Plus size={17} /> Top up
+          </button>
+        </div>
+      </div>
+      {!topUpAvailable && (
+        <p className="text-muted-foreground px-6 pb-4 text-xs md:px-8">
+          Top up unavailable: the Crossmint server-side integration is not configured for staging.
+        </p>
+      )}
+      <div className="border-border bg-muted/40 border-t px-6 py-5 md:px-8">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <p className="text-sm font-semibold">Currency equivalents</p>
+          <p className="text-muted-foreground text-xs">Live exchange-rate integration required</p>
+        </div>
+        <div className="mt-4 grid grid-cols-3 gap-4">
+          {["USD", "EUR", "GBP"].map((currency) => (
+            <div key={currency} className="border-border border-l pl-4 first:border-0 first:pl-0">
+              <div className="text-muted-foreground text-xs font-medium">{currency}</div>
+              <div className="mt-1 text-lg font-semibold">—</div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
   );
 }

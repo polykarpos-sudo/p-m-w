@@ -29,14 +29,14 @@ export function OrderPreview({
           values={[
             { label: "From", value: userEmail },
             { label: "To", value: isEmail(recipient) ? recipient : shortenAddress(recipient) },
-            { label: "Amount", value: `$ ${amount}` },
+            { label: "Amount", value: `${amount} USDC` },
           ]}
         />
         {error && <div className="mb-2 text-center text-red-500">{error}</div>}
       </div>
       <div>
         <PrimaryButton onClick={onConfirm} disabled={isLoading}>
-          {isLoading ? "Sending..." : `Send $ ${amount}`}
+          {isLoading ? "Sending..." : `Send ${amount} USDC`}
         </PrimaryButton>
       </div>
     </div>

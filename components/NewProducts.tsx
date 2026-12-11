@@ -1,93 +1,42 @@
-import { ChevronRight } from "lucide-react";
-import Image from "next/image";
-import { Container } from "./common/Container";
-import { useYields } from "@/hooks/useYields";
-import { cn } from "@/lib/utils";
+import { ChevronRight, CreditCard, TrendingUp } from "lucide-react";
 import { CARDS_ENABLED } from "@/lib/config";
-
-interface NewProductProps {
-  title: string;
-  description: string;
-  image: string;
-  onClick?: () => void;
-  isActive?: boolean;
-}
 
 interface NewProductsProps {
   onEarnYieldClick?: () => void;
   onCardClick?: () => void;
   hasCard?: boolean;
+  cardsAvailable: boolean;
 }
-
-const NewProduct = ({ title, description, image, onClick, isActive }: NewProductProps) => {
-  const isClickable = isActive && onClick;
-
+export function NewProducts({ onCardClick, hasCard, cardsAvailable }: NewProductsProps) {
   return (
-    <Container
-      className={cn(
-        "flex flex-1 items-center justify-between gap-3 py-4",
-        isClickable && "hover:border-primary/30 cursor-pointer transition hover:shadow-md"
-      )}
-      onClick={isClickable ? onClick : undefined}
-    >
-      <div className="flex items-center gap-3">
-        <div className="flex flex-col justify-center">
-          <Image
-            className="h-fit w-12"
-            src={image}
-            alt={title}
-            width={48}
-            height={48}
-            unoptimized
-          />
-        </div>
-        <div className="flex flex-col">
-          <div className="text-md flex items-center gap-2 font-semibold text-gray-900">
-            {title}
-            {!isActive && (
-              <span className="text-muted-foreground text-xs font-normal">Coming soon</span>
-            )}
-          </div>
-          <div className="text-muted-foreground text-sm">{description}</div>
-        </div>
+    <div className="divide-border mt-4 flex flex-col divide-y">
+      <button
+        disabled={!CARDS_ENABLED || !cardsAvailable}
+        onClick={onCardClick}
+        className="flex items-center gap-3 py-4 text-left disabled:opacity-50"
+      >
+        <CreditCard size={18} className="text-muted-foreground shrink-0" />
+        <span className="flex-1">
+          <span className="block text-sm font-semibold">
+            {hasCard ? "Manage card" : "Explore cards"}
+          </span>
+          <span className="text-muted-foreground mt-1 block text-xs">
+            {CARDS_ENABLED && cardsAvailable
+              ? "View card options"
+              : "Requires the configured card integration"}
+          </span>
+        </span>
+        <ChevronRight size={16} />
+      </button>
+      <div className="flex items-center gap-3 py-4">
+        <TrendingUp size={18} className="text-muted-foreground shrink-0" />
+        <span>
+          <span className="block text-sm font-semibold">Earn yield</span>
+          <span className="text-muted-foreground mt-1 block text-xs">
+            Unavailable on Base Sepolia staging
+          </span>
+        </span>
       </div>
-      {isClickable && <ChevronRight className="text-muted-foreground h-5 w-5 shrink-0" />}
-    </Container>
-  );
-};
-
-export function NewProducts({ onEarnYieldClick, onCardClick, hasCard }: NewProductsProps) {
-  const { bestApy } = useYields();
-
-  // Format APY for display
-  const formatApy = (apy: number) => `${(apy * 100).toFixed(1)}%`;
-
-  const newProducts: (NewProductProps & { id: string })[] = [
-    {
-      id: "card",
-      title: hasCard ? "Your card" : "Get your card",
-      description: hasCard
-        ? "View, fund and manage your Rain card"
-        : "Set up a card to start using your funds",
-      image: "/visa-mark.png",
-      onClick: onCardClick,
-      isActive: CARDS_ENABLED,
-    },
-    {
-      id: "earn-yield",
-      title: "Earn yield",
-      description: `Get up to ${formatApy(bestApy || 0.042)} APY on your USDC`,
-      image: "/yield-mark.png",
-      onClick: onEarnYieldClick,
-      isActive: true,
-    },
-  ];
-
-  return (
-    <div className="mt-3 flex flex-col gap-3 md:flex-row">
-      {newProducts.map((product) => (
-        <NewProduct key={product.id} {...product} />
-      ))}
     </div>
   );
 }

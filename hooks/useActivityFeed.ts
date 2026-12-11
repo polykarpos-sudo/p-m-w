@@ -21,7 +21,7 @@ function yieldActionToActivityEvent(action: YieldAction): ActivityEvent {
     from_address: action.address,
     timestamp: new Date(action.createdAt).getTime(),
     type,
-    amount: action.amountUsd || action.amount || "0",
+    amount: action.amount || "—",
     token_symbol: "USDC",
   };
 }
@@ -58,14 +58,14 @@ export function useActivityFeed() {
       to_address: tx.recipient?.address,
       timestamp: new Date(tx.completedAt).getTime(),
       type: tx.type || "",
-      amount: tx.token?.amount || "0",
+      amount: tx.token?.amount || "—",
       token_symbol: tx.token?.symbol,
     }));
 
     // Transform yield actions to activity events
-    const yieldEvents: ActivityEvent[] = (yieldActionsQuery.data || []).map(
-      yieldActionToActivityEvent
-    );
+    const yieldEvents: ActivityEvent[] = (yieldActionsQuery.data || [])
+      .filter((action) => action.status === "SUCCESS")
+      .map(yieldActionToActivityEvent);
 
     // Combine and sort by timestamp (most recent first)
     const allEvents = [...walletEvents, ...yieldEvents].sort((a, b) => b.timestamp - a.timestamp);

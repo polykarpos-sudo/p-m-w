@@ -3,9 +3,10 @@ import React from "react";
 interface AmountInputProps {
   amount: string;
   onChange: (value: string) => void;
+  currency?: "USD" | "USDC";
 }
 
-export function AmountInput({ amount, onChange }: AmountInputProps) {
+export function AmountInput({ amount, onChange, currency = "USD" }: AmountInputProps) {
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const value = e.target.value
       .replace("$", "")
@@ -19,9 +20,11 @@ export function AmountInput({ amount, onChange }: AmountInputProps) {
 
   return (
     <input
-      placeholder="$0"
+      aria-label={`Amount in ${currency}`}
+      inputMode="decimal"
+      placeholder={currency === "USD" ? "$0" : "0 USDC"}
       className="w-full border-none text-center text-5xl font-bold text-gray-900 outline-none focus:ring-0"
-      value={amount ? `$${amount}` : ""}
+      value={amount ? (currency === "USD" ? `$${amount}` : amount) : ""}
       onChange={handleChange}
       style={{ maxWidth: 200 }}
     />
