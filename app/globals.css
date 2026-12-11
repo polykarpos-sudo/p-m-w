@@ -9,7 +9,7 @@
   --card-foreground: oklch(0.145 0 0);
   --popover: oklch(1 0 0);
   --popover-foreground: oklch(0.145 0 0);
-  --primary: #13B601;
+  --primary: #13b601;
   --primary-hover: #26a64b;
   --primary-foreground: oklch(100% 0 0);
   --secondary: #000000;
@@ -37,7 +37,23 @@
   --sidebar-ring: oklch(0.708 0 0);
 }
 
+.dark {
+  --background: #111714;
+  --foreground: #f4f7f4;
+  --card: #1b231e;
+  --card-foreground: #f4f7f4;
+  --popover: #1b231e;
+  --popover-foreground: #f4f7f4;
+  --muted: #29332d;
+  --muted-foreground: #b4c0b7;
+  --border: #3a473e;
+  --input: #3a473e;
+  color-scheme: dark;
+}
+
 @theme inline {
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
@@ -74,6 +90,23 @@
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-ring: var(--sidebar-ring);
+}
+
+.action-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  border-radius: 9999px;
+  padding: 0.75rem 1.25rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+  transition:
+    opacity 150ms,
+    background-color 150ms;
+}
+.action-button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
 }
 
 @layer base {

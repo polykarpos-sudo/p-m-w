@@ -7,7 +7,13 @@ import { useProcessWithdrawal } from "@/hooks/useProcessWithdrawal";
 import { hubspotIdentify } from "@/server-actions/hubspotIdentify";
 import { useEffect, useRef } from "react";
 
-export function HomeContent() {
+export function HomeContent({
+  topUpAvailable,
+  cardsAvailable,
+}: {
+  topUpAvailable: boolean;
+  cardsAvailable: boolean;
+}) {
   const { wallet, status: walletStatus } = useWallet();
   const { status, status: authStatus, user, jwt } = useCrossmintAuth();
 
@@ -37,5 +43,11 @@ export function HomeContent() {
     return <Login />;
   }
 
-  return <MainScreen walletAddress={walletAddress} />;
+  return (
+    <MainScreen
+      walletAddress={walletAddress}
+      topUpAvailable={topUpAvailable}
+      cardsAvailable={cardsAvailable}
+    />
+  );
 }

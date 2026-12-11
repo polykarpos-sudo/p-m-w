@@ -129,17 +129,30 @@ export async function createRainUserApplication(
   };
 }
 
-export async function getMyRainUsers(jwt: string | undefined) {
-  const { walletAddress } = await verifyCaller(jwt);
-  const response = await fetch(`${RAIN_API_URL}/issuing/users?limit=100`, {
-    headers: rainHeaders(),
-  });
+export async function getMyRainUsers(
+  jwt: string | undefined
+): Promise<{ ok: true; users: RainUser[] } | { ok: false }> {
+  try {
+    const { walletAddress } = await verifyCaller(jwt);
+    if (!process.env.RAIN_API_KEY) return { ok: false };
 
-  if (!response.ok) throw new Error(`Failed to get user by wallet: ${response.statusText}`);
-  const json: RainUser[] = await response.json();
-  return json
-    .filter((user) => user.walletAddress?.toLowerCase() === walletAddress.toLowerCase())
-    .map(withKycRedirectUrl);
+    const response = await fetch(`${RAIN_API_URL}/issuing/users?limit=100`, {
+      headers: rainHeaders(),
+      cache: "no-store",
+    });
+    if (!response.ok) return { ok: false };
+
+    const users: RainUser[] = await response.json();
+    if (!Array.isArray(users)) return { ok: false };
+    return {
+      ok: true,
+      users: users
+        .filter((user) => user.walletAddress?.toLowerCase() === walletAddress.toLowerCase())
+        .map(withKycRedirectUrl),
+    };
+  } catch {
+    return { ok: false };
+  }
 }
 
 export async function createRainUserContract(

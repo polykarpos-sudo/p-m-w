@@ -23,7 +23,12 @@ export function SendFundsModal({ open, onClose, initialRecipient }: SendFundsMod
   const [showPreview, setShowPreview] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const { displayableBalance, refetch: refetchBalance } = useBalance();
+  const {
+    balances,
+    error: balanceError,
+    displayableBalance,
+    refetch: refetchBalance,
+  } = useBalance();
   const { refetch: refetchActivityFeed } = useActivityFeed();
 
   useEffect(() => {
@@ -35,7 +40,9 @@ export function SendFundsModal({ open, onClose, initialRecipient }: SendFundsMod
     !!amount &&
     !Number.isNaN(Number(amount)) &&
     Number(amount) > 0 &&
-    Number(amount) <= Number(displayableBalance);
+    !balanceError &&
+    balances?.usdc?.amount != null &&
+    Number(amount) <= Number(balances.usdc.amount);
   const canContinue = isRecipientValid && isAmountValid;
 
   async function handleContinue() {
@@ -126,7 +133,7 @@ export function SendFundsModal({ open, onClose, initialRecipient }: SendFundsMod
         {!showPreview ? (
           <div className="flex w-full flex-1 flex-col">
             <div className="mb-2 flex w-full flex-col items-center">
-              <AmountInput amount={amount} onChange={setAmount} />
+              <AmountInput amount={amount} onChange={setAmount} currency="USDC" />
               <div
                 className={
                   Number(amount) > Number(displayableBalance)
@@ -134,7 +141,10 @@ export function SendFundsModal({ open, onClose, initialRecipient }: SendFundsMod
                     : "text-muted-foreground text-sm"
                 }
               >
-                Current balance: ${displayableBalance}
+                Current balance:{" "}
+                {balanceError || balances?.usdc?.amount == null
+                  ? "Unavailable"
+                  : `${balances.usdc.amount} USDC`}
               </div>
             </div>
             <div className="mt-4 w-full">

@@ -15,6 +15,7 @@ interface DepositModalProps {
   open: boolean;
   onClose: () => void;
   walletAddress: string;
+  checkoutAvailable: boolean;
 }
 
 const CLIENT_API_KEY_CONSOLE_FUND = process.env.NEXT_PUBLIC_CROSSMINT_CLIENT_API_KEY;
@@ -22,7 +23,12 @@ const CLIENT_API_KEY_CONSOLE_FUND = process.env.NEXT_PUBLIC_CROSSMINT_CLIENT_API
 const MIN_AMOUNT = 1; // Min amount in USD
 const MAX_AMOUNT = 50; // Max amount in USD allowed in staging
 
-export function DepositModal({ open, onClose, walletAddress }: DepositModalProps) {
+export function DepositModal({
+  open,
+  onClose,
+  walletAddress,
+  checkoutAvailable,
+}: DepositModalProps) {
   const [step, setStep] = useState<"options" | "processing" | "completed">("options");
   const { user } = useCrossmintAuth();
   const receiptEmail = user?.email;
@@ -78,6 +84,12 @@ export function DepositModal({ open, onClose, walletAddress }: DepositModalProps
         <DialogTitle className="text-center">{titleText}</DialogTitle>
         {step === "options" && !hasConfirmedAmount && (
           <div className="mb-6 flex w-full flex-col items-center gap-4">
+            {!checkoutAvailable && (
+              <p role="status" className="text-muted-foreground text-center text-sm">
+                Card deposits are unavailable until the Crossmint server-side integration is
+                configured for staging.
+              </p>
+            )}
             <AmountInput amount={amount} onChange={setAmount} />
             {Number(amount) > 0 && Number(amount) < MIN_AMOUNT && (
               <div className="mt-1 text-center text-red-600">
@@ -95,7 +107,8 @@ export function DepositModal({ open, onClose, walletAddress }: DepositModalProps
                 <button
                   type="button"
                   onClick={handleAmountConfirm}
-                  className="bg-primary hover:bg-primary-hover text-primary-foreground w-full rounded-full px-6 py-3 text-sm font-medium transition"
+                  disabled={!checkoutAvailable}
+                  className="bg-primary hover:bg-primary-hover text-primary-foreground w-full rounded-full px-6 py-3 text-sm font-medium transition disabled:cursor-not-allowed disabled:opacity-50"
                 >
                   Continue with ${amount}
                 </button>
@@ -107,20 +120,22 @@ export function DepositModal({ open, onClose, walletAddress }: DepositModalProps
           <AmountBreakdown inputAmount={Number(confirmedAmount)} isAmountValid={true} />
         )}
         <div className="flex w-full flex-grow flex-col">
-          <CrossmintProvider apiKey={CLIENT_API_KEY_CONSOLE_FUND as string}>
-            <CrossmintCheckoutProvider>
-              <Checkout
-                amount={confirmedAmount}
-                isAmountValid={hasConfirmedAmount}
-                walletAddress={walletAddress}
-                onPaymentCompleted={handlePaymentCompleted}
-                receiptEmail={receiptEmail || ""}
-                onProcessingPayment={handleProcessingPayment}
-                step={step}
-                goBack={restartFlow}
-              />
-            </CrossmintCheckoutProvider>
-          </CrossmintProvider>
+          {checkoutAvailable && (
+            <CrossmintProvider apiKey={CLIENT_API_KEY_CONSOLE_FUND as string}>
+              <CrossmintCheckoutProvider>
+                <Checkout
+                  amount={confirmedAmount}
+                  isAmountValid={hasConfirmedAmount}
+                  walletAddress={walletAddress}
+                  onPaymentCompleted={handlePaymentCompleted}
+                  receiptEmail={receiptEmail || ""}
+                  onProcessingPayment={handleProcessingPayment}
+                  step={step}
+                  goBack={restartFlow}
+                />
+              </CrossmintCheckoutProvider>
+            </CrossmintProvider>
+          )}
         </div>
       </DialogContent>
     </Dialog>

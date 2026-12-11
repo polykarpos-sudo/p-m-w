@@ -11,6 +11,7 @@ export function useBalance() {
   } = useQuery({
     queryKey: ["balances", wallet?.address],
     queryFn: async () => (await wallet?.balances(["usdc"])) ?? null,
+    enabled: !!wallet?.address,
   });
 
   return {
