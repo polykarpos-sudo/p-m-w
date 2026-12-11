@@ -7,14 +7,23 @@ import {
 } from "@crossmint/client-sdk-react-ui";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 
-if (!process.env.NEXT_PUBLIC_CROSSMINT_CLIENT_API_KEY || !process.env.NEXT_PUBLIC_CHAIN_ID) {
-  throw new Error("NEXT_PUBLIC_CROSSMINT_CLIENT_API_KEY or NEXT_PUBLIC_CHAIN_ID is not set");
-}
-
 const queryClient = new QueryClient();
 const chain = process.env.NEXT_PUBLIC_CHAIN_ID as any;
 
 export function Providers({ children }: { children: React.ReactNode }) {
+  if (!process.env.NEXT_PUBLIC_CROSSMINT_CLIENT_API_KEY || !chain) {
+    return (
+      <main className="flex min-h-screen items-center justify-center p-6">
+        <div role="alert" className="border-border bg-card text-card-foreground max-w-md rounded-2xl border p-6 text-center">
+          <h1 className="text-xl font-semibold">Wallet temporarily unavailable</h1>
+          <p className="text-muted-foreground mt-3 text-sm leading-relaxed">
+            Wallet configuration is missing. Please contact the site administrator.
+          </p>
+        </div>
+      </main>
+    );
+  }
+
   return (
     <QueryClientProvider client={queryClient}>
       <CrossmintProvider apiKey={process.env.NEXT_PUBLIC_CROSSMINT_CLIENT_API_KEY || ""}>
