@@ -279,7 +279,7 @@ export function MainScreen({ walletAddress, topUpAvailable, cardsAvailable }: Ma
         dark={dark}
         onToggleTheme={() => setDark(!dark)}
       />
-      {CARDS_ENABLED && (
+      {CARDS_ENABLED && cardsAvailable && (
         <RainCardFlow
           showManage={showCardManage}
           onCloseManage={() => setShowCardManage(false)}

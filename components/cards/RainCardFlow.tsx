@@ -67,6 +67,7 @@ export default function RainCardFlow({
   }, [step, onCardStatusChange]);
   const [isLoading, setIsLoading] = useState(false);
   const [initialLoading, setInitialLoading] = useState(true);
+  const [cardServiceUnavailable, setCardServiceUnavailable] = useState(false);
   const [rainUserId, setRainUserId] = useState("");
   const [contractAddress, setContractAddress] = useState("");
   const [contractData, setContractData] = useState<ContractData | null>(null);
@@ -97,14 +98,19 @@ export default function RainCardFlow({
     const determineCurrentStep = async () => {
       if (!wallet?.address || !walletEmail || !jwt) return;
       setInitialLoading(true);
+      setCardServiceUnavailable(false);
       try {
-        const existingUsers = await getMyRainUsers(jwt);
-        if (existingUsers.length === 0) {
+        const result = await getMyRainUsers(jwt);
+        if (!result.ok) {
+          setCardServiceUnavailable(true);
+          return;
+        }
+        if (result.users.length === 0) {
           setStep("signup");
           return;
         }
 
-        const u = existingUsers[0];
+        const u = result.users[0];
         setRainUserId(u.id);
 
         try {
@@ -136,7 +142,7 @@ export default function RainCardFlow({
           }
         }
       } catch {
-        setStep("signup");
+        setCardServiceUnavailable(true);
       } finally {
         setInitialLoading(false);
       }
@@ -394,6 +400,10 @@ export default function RainCardFlow({
               <div className="flex items-center justify-center py-6">
                 <div className="h-5 w-5 animate-spin rounded-full border-2 border-white/20 border-t-white/60" />
               </div>
+            ) : cardServiceUnavailable ? (
+              <p role="alert" className="py-6 text-sm text-white/80">
+                Card services are temporarily unavailable. Please try again later.
+              </p>
             ) : step === "signup" ? (
               <div>
                 <div className="mb-5 rounded-xl border border-white/[0.06] bg-white/[0.03] p-4">
