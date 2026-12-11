@@ -6,7 +6,6 @@ interface DashboardSummaryProps {
   onSendClick: () => void;
   onReceiveClick: () => void;
   actionsEnabled: boolean;
-  topUpAvailable: boolean;
 }
 
 export function DashboardSummary({
@@ -14,7 +13,6 @@ export function DashboardSummary({
   onSendClick,
   onReceiveClick,
   actionsEnabled,
-  topUpAvailable,
 }: DashboardSummaryProps) {
   const { balances, isLoading, error, refetch } = useBalance();
   const amount = balances?.usdc?.amount;
@@ -68,12 +66,7 @@ export function DashboardSummary({
             <ArrowDownLeft size={17} /> Receive
           </button>
           <button
-            disabled={!actionsEnabled || !topUpAvailable}
-            title={
-              !topUpAvailable
-                ? "Top up requires the existing Crossmint server-side integration"
-                : undefined
-            }
+            disabled={!actionsEnabled}
             onClick={onDepositClick}
             className="action-button border-border bg-card text-foreground hover:bg-muted border"
           >
@@ -81,11 +74,6 @@ export function DashboardSummary({
           </button>
         </div>
       </div>
-      {!topUpAvailable && (
-        <p className="text-muted-foreground px-6 pb-4 text-xs md:px-8">
-          Top up unavailable: the Crossmint server-side integration is not configured for staging.
-        </p>
-      )}
       <div className="border-border bg-muted/40 border-t px-6 py-5 md:px-8">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <p className="text-sm font-semibold">Currency equivalents</p>

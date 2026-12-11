@@ -177,7 +177,6 @@ export function MainScreen({ walletAddress, topUpAvailable, cardsAvailable }: Ma
             onSendClick={() => sendTo()}
             onReceiveClick={() => setShowReceive(true)}
             actionsEnabled={stagingReady}
-            topUpAvailable={topUpAvailable}
           />
           <div className="mt-6 grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_320px]">
             <ActivityFeed />
@@ -256,6 +255,7 @@ export function MainScreen({ walletAddress, topUpAvailable, cardsAvailable }: Ma
         open={showDepositModal}
         onClose={() => setShowDepositModal(false)}
         walletAddress={walletAddress || ""}
+        checkoutAvailable={topUpAvailable}
       />
       <SendFundsModal
         open={showSendModal}
